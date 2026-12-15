@@ -11,6 +11,7 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.ParseContext;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
@@ -214,7 +215,10 @@ public class FlyGameTests {
     }
 
     private static void execute(CommandSourceStack source, String command) throws CommandSyntaxException {
-        source.getServer().getCommands().getDispatcher().execute(command, source);
+        source.getServer().getCommands().parseBox()
+                .parse(command, ParseContext.of(source))
+                .unpack()
+                .executeAll(source, (_, _, _) -> {});
     }
 
     private static void rejects(GameTestHelper helper, CommandSourceStack source, String command) {
